@@ -45,7 +45,7 @@ pip install -r requirements.txt
 
 ## Usage (CLI) ##
 ```console
-usage: run.py [-h] [-f FILE] [-t NUM_THREADS] [-d DIR] [-p PASSWORD] [-x PROXY] [-i INCLUDES] [-e EXCLUDES] [url]
+usage: run.py [-h] [-f FILE] [-t NUM_THREADS] [-d DIR] [-p PASSWORD] [-x PROXY] [-i INCLUDES] [-e EXCLUDES] [-v] [url]
 
 positional arguments:
   url             url to process (if not using -f)
@@ -59,6 +59,7 @@ options:
   -x PROXY        proxy server (format: ip/host:port)
   -i INCLUDES     included files (supporting wildcard *)
   -e EXCLUDES     excluded files (supporting wildcard *)
+  -v              verbose output (debug logging)
 ```
 Default output directory is `./output` 
 
