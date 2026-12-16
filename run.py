@@ -434,14 +434,17 @@ class GoFile(metaclass=GoFileMeta):
             return False
         return any(fnmatch.fnmatch(filename, pattern) for pattern in excludes)
 
-    def _fetch_content(self, content_id: str) -> dict:
+    def _fetch_content(self, content_id: str, password: str = None) -> dict:
         with ui.step(f"Fetching listing for {content_id}…"):
-            return self._fetch_content_inner(content_id)
+            return self._fetch_content_inner(content_id, password)
 
-    def _fetch_content_inner(self, content_id: str) -> dict:
+    def _fetch_content_inner(self, content_id: str, password: str = None) -> dict:
+        # gofile expects the SHA-256 of the password, not the password itself
+        params = {"password": hashlib.sha256(password.encode()).hexdigest()} if password else None
         for attempt in range(2):
             resp = self.session.get(
                 f"https://api.gofile.io/contents/{content_id}",
+                params=params,
                 headers={
                     'User-Agent': self.user_agent,
                     "Authorization": "Bearer " + self.token,
@@ -475,7 +478,7 @@ class GoFile(metaclass=GoFileMeta):
         files = list()
         if content_id is not None:
             self.update_token()
-            data = self._fetch_content(content_id)
+            data = self._fetch_content(content_id, password)
             if data["status"] == "ok":
                 if data["data"].get("passwordStatus", "passwordOk") == "passwordOk":
                     if data["data"]["type"] == "folder":
