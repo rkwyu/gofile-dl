@@ -195,7 +195,15 @@ class GoFile(metaclass=GoFileMeta):
 
     def update_token(self, force: bool = False) -> None:
         if self.token == "" or force:
-            data = self.session.post("https://api.gofile.io/accounts", timeout=REQUEST_TIMEOUT).json()
+            resp = self.session.post(
+                "https://api.gofile.io/accounts",
+                headers={"User-Agent": self.user_agent},
+                timeout=REQUEST_TIMEOUT,
+            )
+            try:
+                data = resp.json()
+            except ValueError:
+                raise Exception(f"cannot get token: HTTP {resp.status_code}: {resp.text[:300]}")
             if data["status"] == "ok":
                 self.token = data["data"]["token"]
 
@@ -206,7 +214,7 @@ class GoFile(metaclass=GoFileMeta):
 
                 logger.info(f"updated token: {self.token}")
             else:
-                raise Exception("cannot get token")
+                raise Exception(f"cannot get token: HTTP {resp.status_code}: {data}")
 
     def execute(
         self,
